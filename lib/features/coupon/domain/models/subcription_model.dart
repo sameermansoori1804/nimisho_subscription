@@ -388,7 +388,6 @@ class User {
     cmFirebaseToken = json['cm_firebase_token'];
     status = json['status'];
     orderCount = json['order_count'];
-    loginMedium = json['login_medium'];
     socialId = json['social_id'];
     zoneId = json['zone_id'];
     walletBalance = json['wallet_balance'];
