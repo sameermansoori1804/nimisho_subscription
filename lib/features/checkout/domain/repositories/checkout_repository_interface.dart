@@ -12,7 +12,12 @@ abstract class CheckoutRepositoryInterface extends RepositoryInterface {
   Future<Response> getDistanceInMeter(LatLng originLatLng, LatLng destinationLatLng);
   Future<double> getExtraCharge(double? distance);
   Future<Response> placeOrder(PlaceOrderBodyModel orderBody, List<MultipartBody>? orderAttachment);
+  Future<Response> placeSubscriptionOrder(PlaceOrderBodyModel orderBody, List<MultipartBody>? orderAttachment);
   Future<Response> placePrescriptionOrder(int? storeId, double? distance, String address, String longitude, String latitude, String note, List<MultipartBody> orderAttachment, String dmTips, String deliveryInstruction);
   Future<Response> getOrderTax(PlaceOrderBodyModel placeOrderBody);
+  Future<Response> getOrderPaymentId(String url);
+  Future<dynamic> createRazorpayOrder(double amount);
+  Future<Response> getPaymentVerify(String payment_id,String razorpay_id,String order_id,String signature);
+
   Future<SurgePriceModel?> getSurgePrice({required String zoneId, required String moduleId, required String dateTime, String? guestId});
 }

@@ -259,12 +259,12 @@ class OrderController extends GetxController implements GetxService {
 
   void paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
     required Function onClose, required final String? addFundUrl, required final String? subscriptionUrl,
-    required final String orderID, int? storeId, required bool createAccount, required String guestId}) {
+    required final String orderID, int? storeId, required bool createAccount, required String guestId,bool? isTypeSubscription = false}) {
 
     orderServiceInterface.paymentRedirect(
       url: url, canRedirect: canRedirect, contactNumber: contactNumber, onClose: onClose,
       addFundUrl: addFundUrl, subscriptionUrl: subscriptionUrl, orderID: orderID, storeId: storeId,
-      createAccount: createAccount, guestId: guestId,
+      createAccount: createAccount, guestId: guestId,isTypeSubscription: isTypeSubscription
     );
   }
 }

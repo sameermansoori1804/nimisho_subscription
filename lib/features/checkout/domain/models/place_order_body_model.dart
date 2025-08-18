@@ -40,6 +40,9 @@ class PlaceOrderBodyModel {
   int? _createNewUser;
   String? _password;
   bool? isPrescriptionOrder;
+  bool? isSubscriptionOrder;
+  String? subscriptionType;
+  SubscriptionData? subscriptionData;
 
   PlaceOrderBodyModel({
     required List<OnlineCart> cart,
@@ -79,6 +82,9 @@ class PlaceOrderBodyModel {
     required int? createNewUser,
     required String? password,
     this.isPrescriptionOrder = false,
+    this.isSubscriptionOrder = false,
+    this.subscriptionData,
+    this.subscriptionType = "",
   }) {
     _cart = cart;
     _couponDiscountAmount = couponDiscountAmount;
@@ -117,6 +123,9 @@ class PlaceOrderBodyModel {
     _createNewUser = createNewUser;
     _password = password;
     isPrescriptionOrder = isPrescriptionOrder ?? false;
+    isSubscriptionOrder = isSubscriptionOrder ?? false;
+    subscriptionData = subscriptionData;
+    subscriptionType = subscriptionType ?? "";
   }
 
   List<OnlineCart>? get cart => _cart;
@@ -155,6 +164,9 @@ class PlaceOrderBodyModel {
   int? get createNewUser => _createNewUser;
   String? get password => _password;
   bool? get isPrescription => isPrescriptionOrder;
+  bool? get isSubscription => isSubscriptionOrder;
+  SubscriptionData? get subscriptionDatas => subscriptionData;
+  String? get subscriptionTypes => subscriptionType;
 
   PlaceOrderBodyModel.fromJson(Map<String, dynamic> json) {
     if (json['cart'] != null) {
@@ -200,6 +212,9 @@ class PlaceOrderBodyModel {
     _createNewUser = json['create_new_user'] != null ? int.parse(json['create_new_user'].toString()) : null;
     _password = json['password'];
     isPrescriptionOrder = json['is_prescription'] != null ? json['is_prescription'] == 'true' : false;
+    isSubscriptionOrder = json['is_subscription'] != null ? json['is_subscription'] == 'true' : false;
+    subscriptionData = json['subscription_data'] ?? "";
+    subscriptionType = json['subscriptionType'] ?? "";
   }
 
   Map<String, String> toJson() {
@@ -269,6 +284,11 @@ class PlaceOrderBodyModel {
       data['password'] = _password!;
     }
     data['is_prescription'] = isPrescriptionOrder == true ? 'true' : 'false';
+    data['is_subscription'] = isSubscriptionOrder == true ? 'true' : 'false';
+    if(subscriptionData !=null){
+      data['subscription_data'] =  jsonEncode(subscriptionData!.toJson());
+    }
+    data['subscriptionType'] = subscriptionType ??"";
     return data;
   }
 }
@@ -387,6 +407,47 @@ class OnlineCart {
     return data;
   }
 }
+class SubscriptionData {
+  String? type;
+  String? startDate;
+  String? endDate;
+  List<String>? selectedDays;
+  String? pauseDate;
+  String? pauseDay;
+  String? scheduleTime;
+
+  SubscriptionData(
+      {this.type,
+        this.startDate,
+        this.endDate,
+        this.selectedDays,
+        this.pauseDate,
+        this.pauseDay,
+        this.scheduleTime});
+
+  SubscriptionData.fromJson(Map<String, dynamic> json) {
+    type = json['type'];
+    startDate = json['start_date'];
+    endDate = json['end_date'];
+    selectedDays = json['selected_days'];
+    pauseDate = json['pause_date'];
+    pauseDay = json['pause_day'];
+    scheduleTime = json['schedule_time'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['type'] = this.type;
+    data['start_date'] = this.startDate;
+    data['end_date'] = this.endDate;
+    data['selected_days'] = this.selectedDays;
+    data['pause_date'] = this.pauseDate;
+    data['pause_day'] = this.pauseDay;
+    data['schedule_time'] = this.scheduleTime;
+    return data;
+  }
+}
+
 
 class OrderVariation {
   String? name;

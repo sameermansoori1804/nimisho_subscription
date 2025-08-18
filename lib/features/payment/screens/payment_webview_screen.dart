@@ -24,8 +24,9 @@ class PaymentWebViewScreen extends StatefulWidget {
   final String? subscriptionUrl;
   final int? storeId;
   final bool? createAccount;
+  final bool? istypeSubscription;
   const PaymentWebViewScreen({super.key, required this.orderModel, required this.isCashOnDelivery, this.addFundUrl, required this.paymentMethod,
-    required this.guestId, required this.contactNumber, this.subscriptionUrl, this.storeId, this.createAccount = false});
+    required this.guestId, required this.contactNumber, this.subscriptionUrl, this.storeId, this.createAccount = false,this.istypeSubscription =false});
 
   @override
   PaymentScreenState createState() => PaymentScreenState();
@@ -40,16 +41,26 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
   InAppWebViewController? webViewController;
   final GlobalKey webViewKey = GlobalKey();
 
+
+
   @override
   void initState() {
     super.initState();
+    print("farukh-------");
+    print("${widget.istypeSubscription}");
+    print("farukh-------");
 
     if(widget.addFundUrl == '' && widget.addFundUrl!.isEmpty && widget.subscriptionUrl == '' && widget.subscriptionUrl!.isEmpty){
-      selectedUrl = '${AppConstants.baseUrl}/payment-mobile?customer_id=${widget.orderModel.userId == 0 ? widget.guestId : widget.orderModel.userId}&order_id=${widget.orderModel.id}&payment_method=${widget.paymentMethod}';
+      selectedUrl = '${AppConstants.baseUrl}/payment-mobile?customer_id=${widget.orderModel.userId == 0 ? widget.guestId : widget.orderModel.userId}&order_id=${widget.orderModel.id}&payment_method=${widget.paymentMethod}&istypeSubscription=${widget.istypeSubscription}';
+      print("farukh-------1");
     } else if(widget.subscriptionUrl != '' && widget.subscriptionUrl!.isNotEmpty){
       selectedUrl = widget.subscriptionUrl!;
+      print("farukh-------2");
+
     } else{
       selectedUrl = widget.addFundUrl!;
+      print("farukh-------3");
+
     }
 
 

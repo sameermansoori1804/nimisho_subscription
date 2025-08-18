@@ -18,6 +18,8 @@ import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 
+import '../../../features/cart/controllers/cart_controller.dart';
+
 class ItemCard extends StatelessWidget {
   final Item item;
   final bool isPopularItem;
@@ -199,6 +201,21 @@ class ItemCard extends StatelessWidget {
                             ),
                           ),
                         ) : const SizedBox(),
+                        Positioned(
+                          bottom: 0,
+                          right: 15,
+                          child: InkWell(
+                            onTap: (){
+                              Get.find<CartController>().clearCartOnline().then((success) async {
+                                if(success) {
+                                  Get.find<ItemController>().navigateToSubscriptionPage(item, context);
+                                }
+                              });
+                            },
+                            child: Icon(Icons.ac_unit),
+                          ),
+                        )
+
                       ]),
                     ),
                   ),

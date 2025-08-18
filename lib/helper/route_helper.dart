@@ -29,6 +29,9 @@ import 'package:sixam_mart/features/auth/screens/store_registration_screen.dart'
 import 'package:sixam_mart/features/category/screens/category_screen.dart';
 import 'package:sixam_mart/features/location/screens/map_screen.dart';
 import 'package:sixam_mart/features/store/screens/campaign_screen.dart';
+import 'package:sixam_mart/features/subscription/add_money_screen.dart';
+import 'package:sixam_mart/features/subscription/edit_subscription.dart';
+import 'package:sixam_mart/features/subscription/my_subscriprion.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -83,6 +86,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
 
+import '../features/subscription/item_subscription_screen.dart';
+import '../features/subscription/subscription_checkout_screen.dart';
+
 class RouteHelper {
   static const String initial = '/';
   static const String splash = '/splash';
@@ -109,6 +115,7 @@ class RouteHelper {
   static const String orderSuccess = '/order-successful';
   static const String payment = '/payment';
   static const String checkout = '/checkout';
+  static const String subscriptioncheckout = '/subscription-checkout';
   static const String orderTracking = '/track-order';
   static const String basicCampaign = '/basic-campaign';
   static const String html = '/html-page';
@@ -131,7 +138,10 @@ class RouteHelper {
   static const String searchStoreItem = '/search-store-item';
   static const String order = '/order';
   static const String itemDetails = '/item-details';
+  static const String itemSubscription = '/item-subscription';
+  static const String endiSubscription = '/edit-subscription';
   static const String wallet = '/wallet';
+  static const String addMoney = '/addMoney';
   static const String loyalty = '/loyalty';
   static const String referAndEarn = '/refer-and-earn';
   static const String messages = '/messages';
@@ -146,6 +156,7 @@ class RouteHelper {
   static const String favourite = '/favourite';
   static const String brands = '/brands';
   static const String brandsItemScreen = '/brands-item-screen';
+  static const String subscription = '/subscription';
 
   static const String subscriptionSuccess = '/subscription-success';
   static const String subscriptionPayment = '/subscription-payment';
@@ -195,6 +206,7 @@ class RouteHelper {
   static String getProfileRoute() => profile;
   static String getUpdateProfileRoute() => updateProfile;
   static String getCouponRoute() => coupon;
+  static String getSubscriptionRoute() => subscription;
   static String getNotificationRoute({bool? fromNotification}) => '$notification?from=${fromNotification.toString()}';
   static String getMapRoute(AddressModel addressModel, String page, bool isFood, {String? storeName}) {
     List<int> encoded = utf8.encode(jsonEncode(addressModel.toJson()));
@@ -205,9 +217,10 @@ class RouteHelper {
   static String getOrderSuccessRoute(String orderID, String? contactNumber, {bool? createAccount, String guestId = ''}) {
     return '$orderSuccess?id=$orderID&contact_number=$contactNumber&create_account=$createAccount&guest_id=$guestId';
   }
-  static String getPaymentRoute(String id, int? user, String? type, double amount, bool? codDelivery, String? paymentMethod, {required String guestId, String? contactNumber, String? addFundUrl, String? subscriptionUrl, int? storeId, bool? createAccount, int? createUserId}
-      ) => '$payment?id=$id&user=$user&type=$type&amount=$amount&cod-delivery=$codDelivery&add-fund-url=$addFundUrl&payment-method=$paymentMethod&guest-id=$guestId&number=$contactNumber&subscription-url=$subscriptionUrl&store_id=$storeId&create_account=$createAccount&create_user_id=$createUserId';
+  static String getPaymentRoute(String id, int? user, String? type, double amount, bool? codDelivery, String? paymentMethod, {required String guestId, String? contactNumber, String? addFundUrl, String? subscriptionUrl, int? storeId, bool? createAccount, int? createUserId, bool? istypeSubscription}
+      ) => '$payment?id=$id&user=$user&type=$type&amount=$amount&cod-delivery=$codDelivery&add-fund-url=$addFundUrl&payment-method=$paymentMethod&guest-id=$guestId&number=$contactNumber&subscription-url=$subscriptionUrl&store_id=$storeId&create_account=$createAccount&create_user_id=$createUserId&isTypeSubscription=$istypeSubscription';
   static String getCheckoutRoute(String page,{int? storeId}) => '$checkout?page=$page&store-id=$storeId';
+  static String getSubscriptionCheckoutRoute(String page,{int? storeId}) => '$subscriptioncheckout?page=$page&store-id=$storeId';
   static String getOrderTrackingRoute(int? id, String? contactNumber) => '$orderTracking?id=$id&number=$contactNumber';
   static String getBasicCampaignRoute(BasicCampaignModel basicCampaignModel) {
     String data = base64Encode(utf8.encode(jsonEncode(basicCampaignModel.toJson())));
@@ -256,8 +269,11 @@ class RouteHelper {
   }
   static String getSearchStoreItemRoute(int? storeID) => '$searchStoreItem?id=$storeID';
   static String getOrderRoute() => order;
+  static String getEditSubscriptionRoute(int index) => '$endiSubscription?index=$index';
   static String getItemDetailsRoute(int? itemID, bool isRestaurant) => '$itemDetails?id=$itemID&page=${isRestaurant ? 'restaurant' : 'item'}';
+  static String getItemSubscriptionRoute(int? itemID, bool isRestaurant) => '$itemSubscription?id=$itemID&page=${isRestaurant ? 'restaurant' : 'item'}';
   static String getWalletRoute({String? fundStatus, String? token,  bool fromNotification = false}) => '$wallet?payment_status=$fundStatus&token=$token&from_notification=$fromNotification';
+  static String getAddMoneyRoute({String? subscriptionId,String? paymentMethode}) => '$addMoney?subscriptionId=$subscriptionId&payment_method=$paymentMethode';
   static String getLoyaltyRoute({bool fromNotification = false}) => '$loyalty?from_notification=$fromNotification';
   static String getReferAndEarnRoute() => referAndEarn;
   static String getChatRoute({required NotificationBodyModel? notificationBody, User? user, int? conversationID, int? index, bool? fromNotification, OrderChatModel? orderChatModel}) {
@@ -384,6 +400,7 @@ class RouteHelper {
     GetPage(name: profile, page: () => getRoute(const ProfileScreen())),
     GetPage(name: updateProfile, page: () => getRoute(const UpdateProfileScreen())),
     GetPage(name: coupon, page: () => getRoute(const CouponScreen())),
+    GetPage(name: subscription, page: () => getRoute(const MySubscriprion())),
     GetPage(name: notification, page: () => getRoute(NotificationScreen(fromNotification: Get.parameters['from'] == 'true'))),
     GetPage(name: map, page: () {
       List<int> decode = base64Decode(Get.parameters['address']!.replaceAll(' ', '+'));
@@ -407,6 +424,7 @@ class RouteHelper {
       bool isCodActive = Get.parameters['cod-delivery'] == 'true';
       String addFundUrl = '';
       String subscriptionUrl = '';
+      bool isTypeSubscription = Get.parameters['isTypeSubscription'] == 'true';
       String paymentMethod = Get.parameters['payment-method']!;
       if(Get.parameters['add-fund-url'] != null && Get.parameters['add-fund-url'] != 'null'){
         addFundUrl = Get.parameters['add-fund-url']!;
@@ -421,16 +439,24 @@ class RouteHelper {
       int? createUserId = Get.parameters['create_user_id'] != null && Get.parameters['create_user_id'] != 'null' ? int.parse(Get.parameters['create_user_id']!) : null;
       return getRoute(AppConstants.payInWevView ? PaymentWebViewScreen(
         orderModel: order, isCashOnDelivery: isCodActive, addFundUrl: addFundUrl, paymentMethod: paymentMethod, guestId: guestId,
-        contactNumber: number, subscriptionUrl: subscriptionUrl, storeId: storeId, createAccount: createAccount,
+        contactNumber: number, subscriptionUrl: subscriptionUrl, storeId: storeId, createAccount: createAccount,istypeSubscription:isTypeSubscription
       ) : PaymentScreen(
         orderModel: order, isCashOnDelivery: isCodActive, addFundUrl: addFundUrl, paymentMethod: paymentMethod, guestId: guestId,
-        contactNumber: number, subscriptionUrl: subscriptionUrl, storeId: storeId, createAccount: createAccount, createUserId: createUserId,
+        contactNumber: number, subscriptionUrl: subscriptionUrl, storeId: storeId, createAccount: createAccount, createUserId: createUserId,isTypeSubscription:isTypeSubscription
       ));
     }),
     GetPage(name: checkout, page: () {
       CheckoutScreen? checkoutScreen = Get.arguments;
       // bool fromCart = Get.parameters['page'] == 'cart';
       return getRoute(checkoutScreen ?? (/*!fromCart ? const NotFound() :*/ CheckoutScreen(
+        cartList: null, fromCart: Get.parameters['page'] == 'cart', storeId: Get.parameters['store-id'] != 'null' ? int.parse(Get.parameters['store-id']!) : null,
+      )));
+    }),
+
+    GetPage(name: subscriptioncheckout, page: () {
+      SubscriptionCheckoutScreen? checkoutScreen = Get.arguments;
+      // bool fromCart = Get.parameters['page'] == 'cart';
+      return getRoute(checkoutScreen ?? (/*!fromCart ? const NotFound() :*/ SubscriptionCheckoutScreen(
         cartList: null, fromCart: Get.parameters['page'] == 'cart', storeId: Get.parameters['store-id'] != 'null' ? int.parse(Get.parameters['store-id']!) : null,
       )));
     }),
@@ -492,13 +518,18 @@ class RouteHelper {
     ))),
     GetPage(name: searchStoreItem, page: () => getRoute(StoreItemSearchScreen(storeID: Get.parameters['id']))),
     GetPage(name: order, page: () => getRoute(const OrderScreen())),
+    GetPage(name: endiSubscription, page: () => getRoute(Get.arguments ??  EditMySubscriprion(index: int.parse(Get.parameters['index']!)))),
     GetPage(name: itemDetails, page: () => getRoute(Get.arguments ?? ItemDetailsScreen(itemId: int.parse(Get.parameters['id']!), inStorePage: Get.parameters['page'] == 'restaurant'))),
+    GetPage(name: itemSubscription, page: () => getRoute(Get.arguments ?? ItemSubscriptionScreen(itemId: int.parse(Get.parameters['id']!), inStorePage: Get.parameters['page'] == 'restaurant'))),
     GetPage(name: wallet, page: () {
       return getRoute(WalletScreen(
         fundStatus: Get.parameters['flag'] ?? Get.parameters['payment_status'],
         token: Get.parameters['token'],
         fromNotification: Get.parameters['from_notification'] == 'true',
       ));
+    }),
+    GetPage(name: addMoney, page: () {
+      return getRoute(Get.arguments ?? AddMoneyScreen(orderId: int.parse(Get.parameters['subscriptionId']!), paymentMethode: Get.parameters['payment_method'] ?? "razor_pay"));
     }),
     GetPage(name: loyalty, page: () => getRoute(LoyaltyScreen(fromNotification: Get.parameters['from_notification'] == 'true'))),
     GetPage(name: referAndEarn, page: () => getRoute(const ReferAndEarnScreen())),

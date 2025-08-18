@@ -7,6 +7,7 @@ class ConfigModel {
   String? phone;
   String? email;
   String? country;
+  String? min_subscription_amount;
   DefaultLocation? defaultLocation;
   String? currencySymbol;
   String? currencySymbolDirection;
@@ -92,6 +93,7 @@ class ConfigModel {
     this.phone,
     this.email,
     this.country,
+    this.min_subscription_amount,
     this.defaultLocation,
     this.currencySymbol,
     this.currencySymbolDirection,
@@ -177,6 +179,7 @@ class ConfigModel {
     phone = json['phone'];
     email = json['email'];
     country = json['country'];
+    min_subscription_amount = json['min_subscription_amount'];
     defaultLocation = json['default_location'] != null ? DefaultLocation.fromJson(json['default_location']) : null;
     currencySymbol = json['currency_symbol'];
     currencySymbolDirection = json['currency_symbol_direction'];
@@ -289,6 +292,7 @@ class ConfigModel {
     data['phone'] = phone;
     data['email'] = email;
     data['country'] = country;
+    data['min_subscription_amount'] = min_subscription_amount;
     if (defaultLocation != null) {
       data['default_location'] = defaultLocation!.toJson();
     }

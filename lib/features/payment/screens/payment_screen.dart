@@ -24,9 +24,10 @@ class PaymentScreen extends StatefulWidget {
   final String? subscriptionUrl;
   final int? storeId;
   final bool createAccount;
+  final bool isTypeSubscription;
   final int? createUserId;
   const PaymentScreen({super.key, required this.orderModel, required this.isCashOnDelivery, this.addFundUrl, required this.paymentMethod,
-    required this.guestId, required this.contactNumber, this.storeId, this.subscriptionUrl, this.createAccount = false, this.createUserId});
+    required this.guestId, required this.contactNumber, this.storeId, this.subscriptionUrl, this.createAccount = false, this.createUserId, this.isTypeSubscription = false});
 
   @override
   PaymentScreenState createState() => PaymentScreenState();
@@ -43,9 +44,8 @@ class PaymentScreenState extends State<PaymentScreen> {
   @override
   void initState() {
     super.initState();
-
     if(widget.addFundUrl == '' && widget.addFundUrl!.isEmpty && widget.subscriptionUrl == '' && widget.subscriptionUrl!.isEmpty){
-      selectedUrl = '${AppConstants.baseUrl}/payment-mobile?customer_id=${widget.createAccount ? widget.createUserId : widget.orderModel.userId == 0 ? widget.guestId : widget.orderModel.userId}&order_id=${widget.orderModel.id}&payment_method=${widget.paymentMethod}';
+      selectedUrl = '${AppConstants.baseUrl}/payment-mobile?customer_id=${widget.createAccount ? widget.createUserId : widget.orderModel.userId == 0 ? widget.guestId : widget.orderModel.userId}&order_id=${widget.orderModel.id}&payment_method=${widget.paymentMethod}&is_type_subscription=${widget.isTypeSubscription}';
     } else if(widget.subscriptionUrl != '' && widget.subscriptionUrl!.isNotEmpty){
       selectedUrl = widget.subscriptionUrl!;
     } else{
@@ -78,7 +78,7 @@ class PaymentScreenState extends State<PaymentScreen> {
       isCashOnDelivery: widget.isCashOnDelivery, addFundUrl: widget.addFundUrl,
       contactNumber: widget.contactNumber, storeId: widget.storeId,
       subscriptionUrl: widget.subscriptionUrl, createAccount: widget.createAccount,
-      guestId: widget.guestId,
+      guestId: widget.guestId,isTypeSubscription: widget.isTypeSubscription
     );
 
     if(GetPlatform.isAndroid){
@@ -138,12 +138,14 @@ class PaymentScreenState extends State<PaymentScreen> {
 
   Future<bool?> _exitApp() async {
     if((widget.addFundUrl == null || widget.addFundUrl!.isEmpty) && (widget.subscriptionUrl == '' && widget.subscriptionUrl!.isEmpty)){
+      print("farukh-------khan");
       return Get.dialog(PaymentFailedDialog(
         orderID: widget.orderModel.id.toString(), orderAmount: widget.orderModel.orderAmount,
         maxCodOrderAmount: _maximumCodOrderAmount, orderType: widget.orderModel.orderType,
         isCashOnDelivery: widget.isCashOnDelivery, guestId: widget.createAccount ? widget.createUserId.toString() : widget.guestId,
       ));
     } else{
+      print("farukh-------");
       return Get.dialog(FundPaymentDialogWidget(isSubscription: widget.subscriptionUrl != null && widget.subscriptionUrl!.isNotEmpty));
     }
   }
@@ -162,13 +164,14 @@ class MyInAppBrowser extends InAppBrowser {
   final int? storeId;
   final bool createAccount;
   final String guestId;
+  final bool? isTypeSubscription;
 
   MyInAppBrowser({
     super.windowId, super.initialUserScripts,
     required this.orderID, required this.orderType, required this.orderAmount,
     required this.maxCodOrderAmount, required this.isCashOnDelivery,
     this.addFundUrl, this.subscriptionUrl, this.contactNumber, this.storeId,
-    required this.createAccount, required this.guestId});
+    required this.createAccount, required this.guestId,this.isTypeSubscription = false});
 
   final bool _canRedirect = true;
 
@@ -187,7 +190,7 @@ class MyInAppBrowser extends InAppBrowser {
     Get.find<OrderController>().paymentRedirect(
       url: url.toString(), canRedirect: _canRedirect, onClose: () => close(),
       addFundUrl: addFundUrl, orderID: orderID, contactNumber: contactNumber, storeId: storeId,
-      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId,
+      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId,isTypeSubscription: isTypeSubscription
     );
 
   }
@@ -202,7 +205,7 @@ class MyInAppBrowser extends InAppBrowser {
     Get.find<OrderController>().paymentRedirect(
       url: url.toString(), canRedirect: _canRedirect, onClose: () => close(),
       addFundUrl: addFundUrl, orderID: orderID, contactNumber: contactNumber, storeId: storeId,
-      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId,
+      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId,isTypeSubscription: isTypeSubscription
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:sixam_mart/common/enums/data_source_enum.dart';
 import 'package:sixam_mart/features/item/domain/models/basic_medicine_model.dart';
 import 'package:sixam_mart/features/item/domain/models/common_condition_model.dart';
@@ -14,6 +15,7 @@ abstract class ItemServiceInterface {
   Future<BasicMedicineModel?> getBasicMedicine(DataSourceEnum source);
   Future<List<CommonConditionModel>?> getCommonConditions();
   Future<List<Item>?> getConditionsWiseItems(int id);
+  Future<Response> updateMySubscription(Map<String, String> map);
   List<bool> initializeCartAddonActiveList(List<AddOn>? addOnIds, List<AddOns>? addOns);
   List<int?> initializeCartAddonsQtyList(List<AddOn>? addOnIds, List<AddOns>? addOns);
   List<bool> collapseVariation(List<FoodVariation>? foodVariations);

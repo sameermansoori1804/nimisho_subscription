@@ -53,6 +53,8 @@ class ApiClient extends GetxService {
     if(moduleID != null || sharedPreferences.getString(AppConstants.cacheModuleId) != null) {
       header.addAll({AppConstants.moduleId: '${moduleID ?? ModuleModel.fromJson(jsonDecode(sharedPreferences.getString(AppConstants.cacheModuleId)!)).id}'});
     }
+    print('====> API Call Frarukh: $token');
+
     header.addAll({
       'Content-Type': 'application/json; charset=UTF-8',
       AppConstants.zoneId: zoneIDs != null ? jsonEncode(zoneIDs) : '',
@@ -75,6 +77,7 @@ class ApiClient extends GetxService {
     try {
       if (kDebugMode) {
         print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
+
       }
       http.Response response = await http.get(
         Uri.parse(appBaseUrl+uri),

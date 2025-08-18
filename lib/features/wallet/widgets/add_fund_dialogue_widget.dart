@@ -213,6 +213,7 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
   }
 
   void _onAddFundButtonClicked(WalletController walletController) {
+
     if(inputAmountController.text.isEmpty){
       showCustomSnackBar('please_provide_transfer_amount'.tr);
     }else if(inputAmountController.text == '0'){

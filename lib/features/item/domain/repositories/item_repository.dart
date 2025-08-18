@@ -39,6 +39,12 @@ class ItemRepository implements ItemRepositoryInterface {
   }
 
   @override
+  Future<Response> updateMySubscription(Map<String, String> map) async {
+    Response response = await apiClient.postData('${AppConstants.updateMySubscription}',map);
+    return response;
+  }
+
+  @override
   Future get(String? id, {bool isConditionWiseItem = false}) async {
     if(isConditionWiseItem) {
       return await _getConditionsWiseItems(int.parse(id!));

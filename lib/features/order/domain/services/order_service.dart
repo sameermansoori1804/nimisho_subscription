@@ -104,10 +104,13 @@ class OrderService implements OrderServiceInterface {
   @override
   void paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
     required Function onClose, required final String? addFundUrl, required final String? subscriptionUrl,
-    required final String orderID, int? storeId, required bool createAccount, required String guestId}) {
+    required final String orderID, int? storeId, required bool createAccount, required String guestId,bool? isTypeSubscription = false}) {
+
 
     bool forOrder = (addFundUrl == '' && addFundUrl!.isEmpty && subscriptionUrl == '' && subscriptionUrl!.isEmpty);
     bool forSubscription = (subscriptionUrl != null && subscriptionUrl.isNotEmpty && addFundUrl == '' && addFundUrl!.isEmpty);
+
+    print("zain----5");
 
     if(canRedirect) {
       bool isSuccess = forSubscription ? url.startsWith('${AppConstants.baseUrl}/subscription-success')
@@ -121,27 +124,43 @@ class OrderService implements OrderServiceInterface {
         onClose();
       }
 
-      if(forOrder){
-        if (isSuccess) {
-          Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
-        } else if (isFailed || isCancel) {
-          Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
-        }
-      } else{
-        if(isSuccess || isFailed || isCancel) {
-          if(Get.currentRoute.contains(RouteHelper.payment)) {
-            Get.back();
+      if(isTypeSubscription!){
+        print("zain----6");
+        Get.back();
+        Get.toNamed(RouteHelper.getWalletRoute(fundStatus: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', token: UniqueKey().toString()));
+
+      }else{
+        if(forOrder){
+          if (isSuccess) {
+            print("zain----1");
+            Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
+          } else if (isFailed || isCancel) {
+            print("zain----2");
+
+            Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
           }
-          if(forSubscription) {
-            Get.find<HomeController>().saveRegistrationSuccessfulSharedPref(true);
-            Get.find<HomeController>().saveIsStoreRegistrationSharedPref(true);
-            Get.offAllNamed(RouteHelper.getSubscriptionSuccessRoute(status: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', fromSubscription: true, storeId: storeId));
-          } else {
-            Get.back();
-            Get.toNamed(RouteHelper.getWalletRoute(fundStatus: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', token: UniqueKey().toString()));
+        } else{
+          if(isSuccess || isFailed || isCancel) {
+            if(Get.currentRoute.contains(RouteHelper.payment)) {
+              Get.back();
+            }
+            if(forSubscription) {
+              print("zain----3");
+
+              Get.find<HomeController>().saveRegistrationSuccessfulSharedPref(true);
+              Get.find<HomeController>().saveIsStoreRegistrationSharedPref(true);
+              Get.offAllNamed(RouteHelper.getSubscriptionSuccessRoute(status: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', fromSubscription: true, storeId: storeId));
+            } else {
+              print("zain----4");
+
+              Get.back();
+              Get.toNamed(RouteHelper.getWalletRoute(fundStatus: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', token: UniqueKey().toString()));
+            }
           }
         }
+
       }
+
 
     }
   }

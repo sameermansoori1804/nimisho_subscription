@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/transaction_model.dart';
 import 'package:sixam_mart/features/wallet/domain/models/wallet_filter_body_model.dart';
@@ -6,6 +7,9 @@ import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:universal_html/html.dart' as html;
 import 'package:sixam_mart/features/wallet/domain/services/wallet_service_interface.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+
+import '../../../common/widgets/custom_snackbar.dart';
 
 class WalletController extends GetxController implements GetxService {
   final WalletServiceInterface walletServiceInterface;
@@ -27,6 +31,10 @@ class WalletController extends GetxController implements GetxService {
   
   String? _digitalPaymentName;
   String? get digitalPaymentName => _digitalPaymentName;
+
+
+  String? _payment_id;
+  String? get payment_id => _payment_id;
   
   bool _amountEmpty = true;
   bool get amountEmpty => _amountEmpty;
@@ -118,16 +126,110 @@ class WalletController extends GetxController implements GetxService {
     Response response = await walletServiceInterface.addFundToWallet(amount, paymentMethod);
     if (response.statusCode == 200) {
       String redirectUrl = response.body['redirect_link'];
-      Get.back();
-      if(GetPlatform.isWeb) {
+      if(paymentMethod == "razor_pay"){
+        Get.back();
+        RegExp regExp = RegExp(r'[?&]payment_id=([^&]+)');
+        Match? match = regExp.firstMatch(redirectUrl);
+        String paymentId = "";
+        if (match != null) {
+          _payment_id = match.group(1)!;
+        }else{
+          showCustomSnackBar("Something Went Wrong please Try Again!");
+        }
 
-        html.window.open(redirectUrl,"_self");
-      } else{
-        Get.toNamed(RouteHelper.getPaymentRoute('0', 0, '', 0, false, '', addFundUrl: redirectUrl, guestId: ''));
+        Response razorPayOrder = await walletServiceInterface.createRazorpayOrder(amount);
+        print("farukh----4");
+        print(razorPayOrder.body);
+
+        Razorpay razorpay = Razorpay();
+        var options = {
+          'key': '${razorPayOrder.body['api_key']}',
+          'amount': amount,
+          'order_id': '${razorPayOrder.body['order_id']}', // Generate order_id using Orders API
+          'name': 'Nimisho',
+          'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+          'external': {
+            'wallets': ['paytm']
+          }
+        };
+        razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentErrorResponse);
+        razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccessResponse);
+        razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handleExternalWalletSelected);
+        razorpay.open(options);
+      }else{
+        Get.back();
+        if(GetPlatform.isWeb) {
+          html.window.open(redirectUrl,"_self");
+        } else{
+          Get.toNamed(RouteHelper.getPaymentRoute('0', 0, '', 0, false, '', addFundUrl: redirectUrl, guestId: ''));
+        }
+      }
+
+
+    }
+    _isLoading = false;
+    update();
+  }
+
+
+  Future<void> addFundForSubscriptionWallet(double amount, String paymentMethod,String order_id) async {
+    _isLoading = true;
+    update();
+    Response response = await walletServiceInterface.addFundToForSubWallet(amount, paymentMethod,order_id);
+    if (response.statusCode == 200) {
+      String redirectUrl = response.body['redirect_link'];
+      if(paymentMethod == "razor_pay"){
+        Response razorPayOrder = await walletServiceInterface.createRazorpayOrder(amount);
+
+        RegExp regExp = RegExp(r'[?&]payment_id=([^&]+)');
+        Match? match = regExp.firstMatch(redirectUrl);
+        String paymentId = "";
+        if (match != null) {
+          _payment_id = match.group(1)!;
+        }else{
+          showCustomSnackBar("Something Went Wrong please Try Again!");
+        }
+        Razorpay razorpay = Razorpay();
+        var options = {
+          'key': '${razorPayOrder.body['api_key']}',
+          'amount': amount,
+          'order_id': '${razorPayOrder.body['order_id']}', // Generate order_id using Orders API
+          'name': 'Nimisho',
+          'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+          'external': {
+            'wallets': ['paytm']
+          }
+        };
+        razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentErrorResponse);
+        razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccessResponse);
+        razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handleExternalWalletSelected);
+        razorpay.open(options);
+      }else{
+        Get.back();
+        if(GetPlatform.isWeb) {
+          html.window.open(redirectUrl,"_self");
+        } else{
+          Get.toNamed(RouteHelper.getPaymentRoute('0', 0, '', 0, false, '', addFundUrl: redirectUrl, guestId: ''));
+        }
       }
     }
     _isLoading = false;
     update();
+  }
+  void handlePaymentErrorResponse(PaymentFailureResponse response){
+
+    showCustomSnackBar("Code: ${response.code}\nDescription: ${response.message}\nMetadata:${response.error.toString()}");
+  }
+
+  void handlePaymentSuccessResponse(PaymentSuccessResponse response) async{
+    Response responses = await walletServiceInterface.getPaymentVerify('$payment_id', '${response.paymentId}','${response.orderId}','${response.signature}');
+    Get.back();
+    Get.toNamed(RouteHelper.getWalletRoute(fundStatus: 'success', token: UniqueKey().toString()));
+
+  }
+
+  void handleExternalWalletSelected(ExternalWalletResponse response){
+    showCustomSnackBar("External Wallet Selected ${response.walletName}");
   }
 
   Future<void> getWalletBonusList({bool isUpdate = true}) async {

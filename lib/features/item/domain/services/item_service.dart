@@ -24,6 +24,11 @@ class ItemService implements ItemServiceInterface {
   }
 
   @override
+  Future<Response> updateMySubscription(Map<String, String> map) async {
+    return await itemRepositoryInterface.updateMySubscription(map);
+  }
+
+  @override
   Future<ItemModel?> getFeaturedCategoriesItemList(DataSourceEnum? source) async {
     return await itemRepositoryInterface.getList(isFeaturedCategoryItems: true, source: source);
   }

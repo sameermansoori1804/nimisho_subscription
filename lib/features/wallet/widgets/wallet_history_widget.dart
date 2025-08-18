@@ -133,6 +133,7 @@ class WalletShimmer extends StatelessWidget {
       itemCount: 10,
       padding: EdgeInsets.only(top: ResponsiveHelper.isDesktop(context) ? 28 : 25),
       itemBuilder: (context, index) {
+
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
           child: Shimmer(

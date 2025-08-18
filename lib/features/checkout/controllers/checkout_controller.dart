@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:sixam_mart/api/api_checker.dart';
 import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/checkout/domain/models/surge_price_model.dart';
@@ -151,6 +152,12 @@ class CheckoutController extends GetxController implements GetxService {
 
   double? _orderTax = 0.0;
   double? get orderTax => _orderTax;
+
+  String? _payment_id;
+  String? get payment_id => _payment_id;
+
+  String? _payment_order_id;
+  String? get payment_order_id => _payment_order_id;
 
   int? _taxIncluded;
   int? get taxIncluded => _taxIncluded;
@@ -426,6 +433,10 @@ class CheckoutController extends GetxController implements GetxService {
     String userID = '';
     Response response = await checkoutServiceInterface.placeOrder(placeOrderBody, multiParts);
     _isLoading = false;
+
+    print(response.body);
+    print('farukh----6');
+
     if (response.statusCode == 200) {
       String? message = response.body['message'];
       orderID = response.body['order_id'].toString();
@@ -450,6 +461,26 @@ class CheckoutController extends GetxController implements GetxService {
       } else {
         showCustomSnackBar(response.statusText);
       }
+    }
+    update();
+
+    return orderID;
+  }
+
+
+  Future<String> placeSubscriptionOrder(PlaceOrderBodyModel placeOrderBody, int? zoneID, double amount, double? maximumCodOrderAmount, bool fromCart, bool isCashOnDeliveryActive, List<XFile>? orderAttachment, {bool isOfflinePay = false}) async {
+    List<MultipartBody>? multiParts = [];
+    for(XFile file in orderAttachment!) {
+      multiParts.add(MultipartBody('order_attachment[]', file));
+    }
+    _isLoading = true;
+    update();
+    String orderID = '';
+    String userID = '';
+    Response response = await checkoutServiceInterface.placeSubscriptionOrder(placeOrderBody, multiParts);
+    _isLoading = false;
+    if (response.statusCode == 200) {
+      Get.offNamed(RouteHelper.getAddMoneyRoute(subscriptionId: response.body['order_id'].toString(),paymentMethode:'$digitalPaymentName' ));
     }
     update();
 
@@ -484,7 +515,7 @@ class CheckoutController extends GetxController implements GetxService {
   void callback(
       bool isSuccess, String? message, String orderID, int? zoneID, double amount,
       double? maximumCodOrderAmount, bool fromCart, bool isCashOnDeliveryActive, String? contactNumber,
-      String userID) async {
+      String userID,{bool? isSubscription = false }) async {
 
     if(isSuccess) {
       if(fromCart) {
@@ -507,15 +538,47 @@ class CheckoutController extends GetxController implements GetxService {
           String protocol = html.window.location.protocol;
           String selectedUrl;
           selectedUrl = '${AppConstants.baseUrl}/payment-mobile?order_id=$orderID&&customer_id=${Get.find<ProfileController>().userInfoModel?.id ?? (userID.isNotEmpty ? userID : AuthHelper.getGuestId())}'
-              '&payment_method=$digitalPaymentName&payment_platform=web&&callback=$protocol//$hostname${RouteHelper.orderSuccess}?id=$orderID&status=';
+              '&payment_method=$digitalPaymentName&payment_platform=web&&callback=$protocol//$hostname${RouteHelper.orderSuccess}?id=$orderID&type=$isSubscription&&status=';
 
           html.window.open(selectedUrl,"_self");
         } else{
-          Get.offNamed(RouteHelper.getPaymentRoute(
-            orderID, Get.find<ProfileController>().userInfoModel?.id ?? (userID.isNotEmpty ? int.parse(userID) : 0), orderType, amount,
-            isCashOnDeliveryActive, digitalPaymentName, guestId: userID.isNotEmpty ? userID : AuthHelper.getGuestId(),
-            contactNumber: contactNumber,
-          ));
+
+          if(digitalPaymentName == "razor_pay"){
+            String selectedUrl;
+            _payment_order_id = orderID;
+            selectedUrl = '/payment-mobile?order_id=$orderID&customer_id=${Get.find<ProfileController>().userInfoModel?.id ?? (userID.isNotEmpty ? userID : AuthHelper.getGuestId())}'
+                '&payment_method=$digitalPaymentName';
+            Response response = await checkoutServiceInterface.getOrderPaymentId(selectedUrl);
+            Response razorPayOrder = await checkoutServiceInterface.createRazorpayOrder(amount);
+            _payment_id = response.body['payment_id'];
+            Razorpay razorpay = Razorpay();
+            var options = {
+              'key': '${razorPayOrder.body['api_key']}',
+              'amount': amount,
+              'order_id': '${razorPayOrder.body['order_id']}', // Generate order_id using Orders API
+              'name': 'Nimisho',
+              'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+              'external': {
+                'wallets': ['paytm']
+              }
+            };
+            razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentErrorResponse);
+            razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccessResponse);
+            razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handleExternalWalletSelected);
+            razorpay.open(options);
+
+
+          }else{
+
+            Get.offNamed(RouteHelper.getPaymentRoute(
+                orderID, Get.find<ProfileController>().userInfoModel?.id ?? (userID.isNotEmpty ? int.parse(userID) : 0), orderType, amount,
+                isCashOnDeliveryActive, digitalPaymentName, guestId: userID.isNotEmpty ? userID : AuthHelper.getGuestId(),
+                contactNumber: contactNumber,istypeSubscription: isSubscription
+            ));
+          }
+
+
+
         }
       } else {
         double total = ((amount / 100) * Get.find<SplashController>().configModel!.loyaltyPointItemPurchasePoint!);
@@ -538,6 +601,23 @@ class CheckoutController extends GetxController implements GetxService {
     }else {
       showCustomSnackBar(message);
     }
+  }
+
+
+  void handlePaymentErrorResponse(PaymentFailureResponse response){
+
+    showCustomSnackBar("Code: ${response.code}\nDescription: ${response.message}\nMetadata:${response.error.toString()}");
+  }
+
+  void handlePaymentSuccessResponse(PaymentSuccessResponse response) async{
+    Response responses = await checkoutServiceInterface.getPaymentVerify('$payment_id', '${response.paymentId}','${response.orderId}','${response.signature}');
+    Get.back();
+    Get.offNamed(RouteHelper.getOrderSuccessRoute('${payment_order_id}', "", createAccount: _isCreateAccount));
+
+  }
+
+  void handleExternalWalletSelected(ExternalWalletResponse response){
+    showCustomSnackBar("External Wallet Selected ${response.walletName}");
   }
 
   void toggleExpand(){

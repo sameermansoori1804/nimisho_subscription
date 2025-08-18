@@ -36,6 +36,7 @@ class AppConstants {
   static const String loginUri = '/api/v1/auth/login';
   static const String tokenUri = '/api/v1/customer/cm-firebase-token';
   static const String placeOrderUri = '/api/v1/customer/order/place';
+  static const String placeSubscriptionOrderUri = '/api/v1/customer/order/subcription-place';
   static const String placePrescriptionOrderUri = '/api/v1/customer/order/prescription/place';
   static const String addressListUri = '/api/v1/customer/address/list';
   static const String zoneUri = '/api/v1/config/get-zone-id';
@@ -46,6 +47,13 @@ class AppConstants {
   static const String setMenuUri = '/api/v1/items/set-menu';
   static const String customerInfoUri = '/api/v1/customer/info';
   static const String couponUri = '/api/v1/coupon/list';
+
+
+
+  static const String pauseSubscription = '/api/v1/subscription/pause';
+  static const String subscriptionListUri = '/api/v1/subscription/list';
+  static const String updateMySubscription = '/api/v1/subscription/update';
+
   static const String couponApplyUri = '/api/v1/coupon/apply?code=';
   static const String runningOrderListUri = '/api/v1/customer/order/running-orders';
   static const String historyOrderListUri = '/api/v1/customer/order/list';
@@ -115,6 +123,9 @@ class AppConstants {
   static const String landingPageUri = '/api/v1/flutter-landing-page';
   static const String mostTipsUri = '/api/v1/most-tips';
   static const String addFundUri = '/api/v1/customer/wallet/add-fund';
+  static const String verifyPayment = '/payment/razor-pay/verify-payment';
+  static const String createRazorPayOrder = '/payment/razor-pay/create-order';
+  static const String addFundForSubscriptionUri = '/api/v1/customer/wallet/add-fund-subscription';
   static const String walletBonusUri = '/api/v1/customer/wallet/bonuses';
   static const String guestLoginUri = '/api/v1/auth/guest/request';
   static const String offlineMethodListUri = '/api/v1/offline_payment_method_list';

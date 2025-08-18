@@ -763,6 +763,8 @@
   "no_reasons_available": "No reasons available",
   "you_did_not_select_select_any_reason": "You did not select select any reason",
   "switch_to_cod": "Switch to COD",
+  "are_you_sure_update_your_subscription_details": "Are you sure you want to update your subscription details?",
+  "are_you_sure_pause_your_subscription_details": "Are you sure you want to Pause your subscription?",
   "cancellation_note": "Cancellation Note",
   "enter_pickup": "Enter pickup",
   "do_not_have_account": "Don't have account?",

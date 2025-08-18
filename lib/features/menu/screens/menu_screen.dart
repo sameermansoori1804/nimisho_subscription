@@ -165,6 +165,12 @@ class _MenuScreenState extends State<MenuScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
                     margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                     child: Column(children: [
+
+
+                      PortionWidget(
+                        icon: Images.couponIcon, title: 'subscription'.tr, route: RouteHelper.getSubscriptionRoute(),
+                        hideDivider: Get.find<SplashController>().configModel!.loyaltyPointStatus == 1 || Get.find<SplashController>().configModel!.customerWalletStatus == 1 ? false : true,
+                      ),
                       PortionWidget(
                         icon: Images.couponIcon, title: 'coupon'.tr, route: RouteHelper.getCouponRoute(),
                         hideDivider: Get.find<SplashController>().configModel!.loyaltyPointStatus == 1 || Get.find<SplashController>().configModel!.customerWalletStatus == 1 ? false : true,
@@ -180,6 +186,10 @@ class _MenuScreenState extends State<MenuScreen> {
                           icon: Images.walletIcon, title: 'my_wallet'.tr, hideDivider: true, route: RouteHelper.getWalletRoute(),
                         suffix: !isLoggedIn ? null : PriceConverter.convertPrice(profileController.userInfoModel != null ? profileController.userInfoModel!.walletBalance : 0),
                       ) : const SizedBox(),
+
+
+
+
                     ]),
                   )
                 ]),

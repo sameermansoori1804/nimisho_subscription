@@ -17,6 +17,18 @@ class WalletService implements WalletServiceInterface {
   Future<Response> addFundToWallet(double amount, String paymentMethod) async {
     return await walletRepositoryInterface.addFundToWallet(amount, paymentMethod);
   }
+  @override
+  Future<Response> addFundToForSubWallet(double amount, String paymentMethod, String subScriptionid) async {
+    return await walletRepositoryInterface.addFundToForSubWallet(amount, paymentMethod,subScriptionid);
+  }
+  @override
+  Future<Response> getPaymentVerify(String payment_id, String razorpay_id,String order_id,String signature) async {
+    return await walletRepositoryInterface.getPaymentVerify(payment_id, razorpay_id,order_id,signature);
+  }
+  @override
+  Future<Response> createRazorpayOrder(double amount) async {
+    return await walletRepositoryInterface.createRazorpayOrder(amount);
+  }
 
   @override
   Future<List<FundBonusModel>?> getWalletBonusList() async {

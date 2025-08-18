@@ -44,6 +44,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           fromAppBar: true,
         ) : const SizedBox(),
 
+
+
       ] : [const SizedBox()],
     );
   }

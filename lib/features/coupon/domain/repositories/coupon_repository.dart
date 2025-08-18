@@ -5,6 +5,8 @@ import 'package:sixam_mart/features/coupon/domain/models/coupon_model.dart';
 import 'package:sixam_mart/features/coupon/domain/repositories/coupon_repository_interface.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 
+import '../models/subcription_model.dart';
+
 class CouponRepository implements CouponRepositoryInterface {
   final ApiClient apiClient;
   CouponRepository({required this.apiClient});
@@ -26,6 +28,32 @@ class CouponRepository implements CouponRepositoryInterface {
       response.body.forEach((category) {
         CouponModel coupon = CouponModel.fromJson(category);
         coupon.toolTip = JustTheController();
+        couponList!.add(coupon);
+      });
+    }
+    return couponList;
+  }
+
+  @override
+  Future<Response> pauseYourSubscription(int? subscription_id) async {
+    print("zain----1");
+    print(subscription_id);
+    Response response = await apiClient.postData(AppConstants.pauseSubscription,{"id": '$subscription_id'} );
+    print(response.body);
+    return response;
+  }
+
+  Future<List<Subscription>?> getSubscriptionList() async {
+    List<Subscription>? couponList;
+    Response response = await apiClient.getData(AppConstants.subscriptionListUri);
+
+
+    print("farukh----");
+    print('${response.body}');
+    if (response.statusCode == 200) {
+      couponList = [];
+      response.body.forEach((category) {
+        Subscription coupon = Subscription.fromJson(category);
         couponList!.add(coupon);
       });
     }

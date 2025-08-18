@@ -27,6 +27,33 @@ class WalletRepository implements WalletRepositoryInterface{
       }
     );
   }
+  @override
+  Future<Response> getPaymentVerify(String payment_id, String razorpay_id,String order_id,String signature) async {
+
+    return await apiClient.getData('${AppConstants.verifyPayment}?payment_request_id=$payment_id&payment_id=$razorpay_id&order_id=$order_id&signature=$signature');
+  }
+
+  @override
+  Future<Response> createRazorpayOrder(double amount) async {
+
+    return await apiClient.getData('${AppConstants.createRazorPayOrder}?payment_amount=$amount&currency_code=INR');
+  }
+
+  @override
+  Future<Response> addFundToForSubWallet(double amount, String paymentMethod, String subScriptionid) async {
+    String? hostname = html.window.location.hostname;
+    String protocol = html.window.location.protocol;
+
+    return await apiClient.postData(AppConstants.addFundForSubscriptionUri,
+      {
+        "amount": amount,
+        "payment_method": paymentMethod,
+        "subscription_id": subScriptionid,
+        "payment_platform": GetPlatform.isWeb ? 'web' : '',
+        "callback": '$protocol//$hostname${RouteHelper.wallet}',
+      }
+    );
+  }
 
   @override
   Future<void> setWalletAccessToken(String token) {

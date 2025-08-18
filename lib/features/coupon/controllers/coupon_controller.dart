@@ -3,6 +3,9 @@ import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:sixam_mart/common/models/response_model.dart';
+
+import '../domain/models/subcription_model.dart';
 
 class CouponController extends GetxController implements GetxService {
   final CouponServiceInterface couponServiceInterface;
@@ -10,6 +13,8 @@ class CouponController extends GetxController implements GetxService {
 
   List<CouponModel>? _couponList;
   List<CouponModel>? get couponList => _couponList;
+  List<Subscription>? _subscriptionList;
+  List<Subscription>? get subscriptionList => _subscriptionList;
 
   List<CouponModel>? _taxiCouponList;
   List<CouponModel>? get taxiCouponList => _taxiCouponList;
@@ -42,6 +47,28 @@ class CouponController extends GetxController implements GetxService {
       _couponList = [];
       _couponList!.addAll(couponList);
     }
+    update();
+  }
+  Future<void> pauseYourSubscription(int? id) async {
+    Response response;
+
+    print("zain----1");
+    response = await couponServiceInterface.pauseYourSubscription(id);
+    if(response.statusCode == 200){
+      print(response.body);
+    }
+    await getSubscriptionList();
+    update();
+  }
+
+  Future<void> getSubscriptionList() async {
+    List<Subscription>? couponList = await couponServiceInterface.getSubscriptionList();
+    if (couponList != null) {
+      _subscriptionList = [];
+      _subscriptionList!.addAll(couponList);
+    }
+
+
     update();
   }
 
