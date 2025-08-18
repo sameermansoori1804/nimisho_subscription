@@ -16,6 +16,7 @@ import 'package:sixam_mart/util/styles.dart';
 
 import '../../../helper/route_helper.dart';
 import '../../item/controllers/item_controller.dart';
+import '../../wallet/controllers/wallet_controller.dart';
 import '../domain/models/subcription_model.dart';
 
 class SubscriptionCardWidget extends StatelessWidget {
@@ -67,6 +68,7 @@ class SubscriptionCardWidget extends StatelessWidget {
         itemController.setSheduleTime(
             selectStartTime: startTime, selectEndTime: endTime);
         if(subscription.status == "pending"){
+          Get.find<WalletController>().getWalletBonusList(isUpdate: false);
           Get.offNamed(RouteHelper.getAddMoneyRoute(subscriptionId: subscription.id.toString(),paymentMethode:'razor_pay' ));
         }else{
           Get.toNamed(RouteHelper.getEditSubscriptionRoute(index));
