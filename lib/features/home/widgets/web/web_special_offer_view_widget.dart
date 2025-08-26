@@ -84,7 +84,7 @@ class _WebSpecialOfferViewState extends State<WebSpecialOfferView> {
                 ),
 
                 SizedBox(
-                  height: 285, width: Get.width,
+                  height: 250, width: Get.width,
                   child: ListView.builder(
                     controller: scrollController,
                     scrollDirection: Axis.horizontal,

@@ -38,21 +38,22 @@ class GroceryHomeScreen extends StatelessWidget {
         ),
       ),
 
-      const CategoryView(),
-      isLoggedIn ? const VisitAgainView() : const SizedBox(),
+      // isLoggedIn ? const VisitAgainView() : const SizedBox(),
       const RecommendedStoreView(),
       const SpecialOfferView(isFood: false, isShop: false),
       const HighlightWidget(),
       const FlashSaleViewWidget(),
-      const BestStoreNearbyView(),
+      // const BestStoreNearbyView(),
       const MostPopularItemView(isFood: false, isShop: false),
       const MiddleSectionBannerView(),
-      const BestReviewItemView(),
+      // const BestReviewItemView(),
       const JustForYouView(),
       const TopOffersNearMe(),
       const ItemThatYouLoveView(forShop: false),
-      isLoggedIn ? const PromoCodeBannerView() : const SizedBox(),
-      const NewOnMartView(isPharmacy: false, isShop: false),
+      const CategoryView(),
+
+      // isLoggedIn ? const PromoCodeBannerView() : const SizedBox(),
+      // const NewOnMartView(isPharmacy: false, isShop: false),
       const PromotionalBannerView(),
     ]);
   }

@@ -25,7 +25,7 @@ class DiscountTag extends StatelessWidget {
     String currencySymbol = Get.find<SplashController>().configModel!.currencySymbol!;
 
     return (discount! > 0 || freeDelivery!) ? Positioned(
-      top: fromTop, left: inLeft ? isFloating! ? Dimensions.paddingSizeSmall : 0 : null, right: inLeft ? null : 0,
+      top: fromTop, left: inLeft ? isFloating! ? Dimensions.paddingSizeSmall : 0 : null, right: inLeft ? null : 3,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(

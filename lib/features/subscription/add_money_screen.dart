@@ -42,7 +42,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: Text(
-          'Add Money',
+          'Add Money For Subscription',
           style: TextStyle(
             color: Colors.white,
             fontSize: 20,
@@ -323,18 +323,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             ),
             ElevatedButton(
               onPressed: () {
-
-
                 Get.back();
-
                 WalletController walletController = Get.find<WalletController>();
                 double amount = double.parse(_amountController.text.replaceAll(Get.find<SplashController>().configModel!.currencySymbol!, ''));
                 if(amount >= double.parse(Get.find<SplashController>().configModel!.min_subscription_amount!) ){
                   walletController.addFundForSubscriptionWallet(amount, widget.paymentMethode,'${widget.orderId}');
-
                 }else{
-
-
                   // Get.find<WalletController>().fundBonusList!.length ?? 0
                   showCustomSnackBar('Please Enter Minimum ${Get.find<SplashController>().configModel!.min_subscription_amount!} Amount');
 

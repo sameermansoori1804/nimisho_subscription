@@ -31,6 +31,8 @@ class SubscriptionCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Get.find<WalletController>().getWalletBonusList(isUpdate: false);
+
     Size size = MediaQuery.of(context).size;
     TimeOfDay parseTimeString(String timeString) {
       // Split the string by ':' to get hours and minutes
@@ -68,7 +70,6 @@ class SubscriptionCardWidget extends StatelessWidget {
         itemController.setSheduleTime(
             selectStartTime: startTime, selectEndTime: endTime);
         if(subscription.status == "pending"){
-          Get.find<WalletController>().getWalletBonusList(isUpdate: false);
           Get.offNamed(RouteHelper.getAddMoneyRoute(subscriptionId: subscription.id.toString(),paymentMethode:'razor_pay' ));
         }else{
           Get.toNamed(RouteHelper.getEditSubscriptionRoute(index));
@@ -173,7 +174,7 @@ class SubscriptionCardWidget extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '\$${subscription.product?.price ?? "0"}',
+                                    '${subscription.product?.price ?? "0"}',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -182,7 +183,6 @@ class SubscriptionCardWidget extends StatelessWidget {
                                   ),
                                 ],
                               ),
-
                               // Quantity
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -12,12 +12,13 @@ import 'package:sixam_mart/features/checkout/widgets/payment_method_bottom_sheet
 class PaymentSection extends StatelessWidget {
   final int? storeId;
   final bool isCashOnDeliveryActive;
+  final bool? shudule;
   final bool isDigitalPaymentActive;
   final bool isWalletActive;
   final double total;
   final CheckoutController checkoutController;
   final bool isOfflinePaymentActive;
-  const PaymentSection({super.key, this.storeId, required this.isCashOnDeliveryActive, required this.isDigitalPaymentActive,
+  const PaymentSection({super.key, this.storeId,this.shudule, required this.isCashOnDeliveryActive, required this.isDigitalPaymentActive,
     required this.isWalletActive, required this.total, required this.checkoutController, required this.isOfflinePaymentActive,
   });
 
@@ -25,15 +26,26 @@ class PaymentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(storeId != null ? 'payment_method'.tr : 'choose_payment_method'.tr, style: robotoMedium),
 
+        /// ✅ yaha fix kiya
+        if (shudule == true) ...[
+          Text(
+            'Select Payment Option for Wallet Recharge',
+            style: robotoMedium,
+          ),
+        ] else ...[
+          Text(
+            storeId != null ? 'payment_method'.tr : 'choose_payment_method'.tr,
+            style: robotoMedium,
+          ),
+        ],
 
         storeId == null && !ResponsiveHelper.isDesktop(context) ? InkWell(
           onTap: (){
             Get.bottomSheet(
               PaymentMethodBottomSheet(
                 isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
-                isWalletActive: isWalletActive, storeId: storeId, totalPrice: total, isOfflinePaymentActive: isOfflinePaymentActive,
+                isWalletActive: isWalletActive, storeId: storeId, shudule: shudule, totalPrice: total, isOfflinePaymentActive: isOfflinePaymentActive,
               ),
               backgroundColor: Colors.transparent, isScrollControlled: true,
             );

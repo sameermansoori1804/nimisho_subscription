@@ -119,8 +119,10 @@ class WalletController extends GetxController implements GetxService {
       }
     }
   }
+  String _fundType = "wallet"; // ya "subscription"
 
   Future<void> addFundToWallet(double amount, String paymentMethod) async {
+    _fundType = "wallet";
     _isLoading = true;
     update();
     Response response = await walletServiceInterface.addFundToWallet(amount, paymentMethod);
@@ -173,6 +175,8 @@ class WalletController extends GetxController implements GetxService {
 
 
   Future<void> addFundForSubscriptionWallet(double amount, String paymentMethod,String order_id) async {
+    _fundType = "subscription";
+
     _isLoading = true;
     update();
     Response response = await walletServiceInterface.addFundToForSubWallet(amount, paymentMethod,order_id);
@@ -220,13 +224,17 @@ class WalletController extends GetxController implements GetxService {
 
     showCustomSnackBar("Code: ${response.code}\nDescription: ${response.message}\nMetadata:${response.error.toString()}");
   }
-
-  void handlePaymentSuccessResponse(PaymentSuccessResponse response) async{
+  void handlePaymentSuccessResponse(PaymentSuccessResponse response) async {
     Response responses = await walletServiceInterface.getPaymentVerify('$payment_id', '${response.paymentId}','${response.orderId}','${response.signature}');
     Get.back();
-    Get.toNamed(RouteHelper.getWalletRoute(fundStatus: 'success', token: UniqueKey().toString()));
+    if (_fundType == "wallet") {
+      Get.toNamed(RouteHelper.getWalletRoute(fundStatus: 'success', token: UniqueKey().toString()));
+    } else if (_fundType == "subscription") {
+      Get.toNamed(RouteHelper.getSubscriptionRoute());
 
+    }
   }
+  
 
   void handleExternalWalletSelected(ExternalWalletResponse response){
     showCustomSnackBar("External Wallet Selected ${response.walletName}");

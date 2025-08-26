@@ -37,7 +37,7 @@ class _ItemsViewState extends State<ItemsView> {
   @override
   Widget build(BuildContext context) {
     bool isNull = true;
-    int length = 0;
+    int length = 2;
     if(widget.isStore) {
       isNull = widget.stores == null;
       if(!isNull) {

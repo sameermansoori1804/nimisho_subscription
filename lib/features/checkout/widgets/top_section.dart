@@ -61,6 +61,7 @@ class TopSection extends StatelessWidget {
   final double badWeatherCharge;
   final double extraChargeForToolTip;
   final bool? promo;
+  final bool shudule;
 
   const TopSection({
     super.key, required this.deliveryCharge, required  this.charge, required this.tomorrowClosed,
@@ -73,7 +74,7 @@ class TopSection extends StatelessWidget {
     required this.guestEmailController, required this.guestEmailNode, required this.tooltipController1,
     required this.tooltipController2, required this.dmTipsTooltipController, required this.guestPasswordController, required this.guestConfirmPasswordController,
     required this.guestPasswordNode, required this.guestConfirmPasswordNode, required this.variationPrice, required this.deliveryChargeForView,
-    required this.badWeatherCharge, required this.extraChargeForToolTip, this.promo = true,
+    required this.badWeatherCharge, required this.extraChargeForToolTip, this.promo = true,this.shudule = false,
   });
 
   @override
@@ -278,7 +279,6 @@ class TopSection extends StatelessWidget {
           takeAway: takeAway, tooltipController3: dmTipsTooltipController,
           totalPrice: total, onTotalChange: (double price) => total + price, storeId: storeId,
         ),
-
         ///Payment..
         Container(
           decoration: isDesktop ? const BoxDecoration() : BoxDecoration(
@@ -289,7 +289,7 @@ class TopSection extends StatelessWidget {
           child: Column(children: [
 
             PaymentSection(
-              storeId: storeId, isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
+              storeId: storeId, shudule: shudule, isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
               isWalletActive: isWalletActive, total: total, checkoutController: checkoutController, isOfflinePaymentActive: isOfflinePaymentActive,
             ),
 

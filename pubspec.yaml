@@ -76,7 +76,6 @@ dependencies:
   skeletonizer: ^2.1.0+1
   razorpay_flutter: ^1.4.0
 
-
 dependency_overrides:
   collection: ^1.19.1
   web: ^1.1.0

@@ -88,7 +88,7 @@ class _WebMostPopularItemViewWidgetState extends State<WebMostPopularItemViewWid
             ),
 
             SizedBox(
-              height: 285, width: Get.width,
+              height: 250, width: Get.width,
               child: ListView.builder(
                 controller: scrollController,
                 scrollDirection: Axis.horizontal,

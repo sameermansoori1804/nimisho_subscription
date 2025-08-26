@@ -20,10 +20,11 @@ class PaymentMethodBottomSheet extends StatefulWidget {
   final bool isDigitalPaymentActive;
   final bool isOfflinePaymentActive;
   final bool isWalletActive;
+  final bool? shudule;
   final int? storeId;
   final double totalPrice;
   const PaymentMethodBottomSheet({super.key, required this.isCashOnDeliveryActive, required this.isDigitalPaymentActive,
-    required this.isWalletActive, required this.storeId, required this.totalPrice, required this.isOfflinePaymentActive});
+    required this.isWalletActive,this.shudule, required this.storeId, required this.totalPrice, required this.isOfflinePaymentActive});
 
   @override
   State<PaymentMethodBottomSheet> createState() => _PaymentMethodBottomSheetState();
@@ -37,6 +38,7 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
   final JustTheController tooltipController = JustTheController();
   final TextEditingController _amountController = TextEditingController();
   bool showChangeAmount = false;
+
 
   @override
   void initState() {
@@ -115,7 +117,10 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
 
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Text('choose_payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+            Text(widget.shudule == true ? 'Select Method To Recharge Wallet' : 'choose_payment_method'.tr,
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+            // Text(widget.shudule.toString(),
+            //     style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
             // const SizedBox(height: Dimensions.paddingSizeSmall),
 
             Flexible(
@@ -126,7 +131,7 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
 
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4, top: 13),
-                      child: Text('total_bill'.tr, style: robotoMedium.copyWith(fontSize: 14, color: Colors.grey.shade700)),
+                      child: Text(widget.shudule == true ? 'Per Order Price' : 'total_bill'.tr, style: robotoMedium.copyWith(fontSize: 14, color: Colors.grey.shade700)),
                     ),
 
                     Text(PriceConverter.convertPrice(widget.totalPrice), style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).primaryColor)),

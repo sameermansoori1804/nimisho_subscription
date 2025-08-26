@@ -350,6 +350,7 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
                       Expanded(flex: 6, child: TopSection(
                         checkoutController: checkoutController, charge: originalCharge, deliveryCharge: deliveryCharge,
                         addressList: addressList,
+                        shudule: true,
                         tomorrowClosed: tomorrowClosed, todayClosed: todayClosed, module : module, price: price,
                         discount: discount, addOns: addOns, address: address, cartList: _cartList, isCashOnDeliveryActive: _isCashOnDeliveryActive!,
                         isDigitalPaymentActive: _isDigitalPaymentActive!, isWalletActive: _isWalletActive, storeId: widget.storeId,
@@ -359,7 +360,7 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
                         tooltipController1: tooltipController1, tooltipController2: tooltipController2, dmTipsTooltipController: tooltipController3,
                         guestPasswordController: guestPasswordController, guestConfirmPasswordController: guestConfirmPasswordController,
                         guestPasswordNode: guestPasswordNode, guestConfirmPasswordNode: guestConfirmPasswordNode, variationPrice: isPassedVariationPrice ? variations : 0,
-                        deliveryChargeForView: _deliveryChargeForView, badWeatherCharge: badWeatherChargeForToolTip, extraChargeForToolTip: extraChargeForToolTip,
+                        deliveryChargeForView: _deliveryChargeForView, badWeatherCharge: badWeatherChargeForToolTip, extraChargeForToolTip: extraChargeForToolTip
                       )),
                       const SizedBox(width: Dimensions.paddingSizeLarge),
 
@@ -383,10 +384,11 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
 
                     TopSection(
                       promo: false,
+                      shudule: true,
                       checkoutController: checkoutController, charge: originalCharge, deliveryCharge: deliveryCharge,
                       addressList: addressList,
                       tomorrowClosed: tomorrowClosed, todayClosed: todayClosed, module : module, price: price,
-                      discount: discount, addOns: addOns, address: address, cartList: _cartList, isCashOnDeliveryActive: _isCashOnDeliveryActive!,
+                      discount: discount, addOns: addOns, address: address, cartList: _cartList, isCashOnDeliveryActive: false,
                       isDigitalPaymentActive: _isDigitalPaymentActive!, isWalletActive: _isWalletActive, storeId: widget.storeId,
                       total: total, isOfflinePaymentActive: _isOfflinePaymentActive, guestNameTextEditingController: guestContactPersonNameController,
                       guestNumberTextEditingController: guestContactPersonNumberController, guestNumberNode: guestNumberNode,
@@ -427,7 +429,7 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeExtraSmall),
                       child: Row(children: [
                         Text(
-                          checkoutController.isPartialPay ? 'due_payment'.tr : 'total_amount'.tr,
+                          checkoutController.isPartialPay ? 'due_payment'.tr : 'Per Order Amount'.tr,
                           style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
                         ),
 
@@ -503,9 +505,9 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
 
           if(isGuestLogIn && checkoutController.guestAddress == null && checkoutController.orderType != 'take_away') {
             showCustomSnackBar('please_setup_your_delivery_address_first'.tr);
-          } else if(isGuestLogIn && checkoutController.orderType == 'take_away' && guestContactPersonNameController.text.isEmpty) {
+          }else if(isGuestLogIn && checkoutController.orderType == 'take_away' && guestContactPersonNameController.text.isEmpty) {
             showCustomSnackBar('please_enter_contact_person_name'.tr);
-          } else if(isGuestLogIn && checkoutController.orderType == 'take_away' && guestContactPersonNumberController.text.isEmpty) {
+          }else if(isGuestLogIn && checkoutController.orderType == 'take_away' && guestContactPersonNumberController.text.isEmpty) {
             showCustomSnackBar('please_enter_contact_person_number'.tr);
           }else if(isGuestLogIn && checkoutController.orderType == 'take_away' && guestEmailController.text.isEmpty) {
             showCustomSnackBar('please_enter_contact_person_email'.tr);
@@ -517,19 +519,17 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
             showCustomSnackBar('confirm_password_does_not_matched'.tr);
           }else if(isPrescriptionRequired && checkoutController.pickedPrescriptions.isEmpty) {
             showCustomSnackBar('you_must_upload_prescription_for_this_order'.tr);
-          } else if(!_isCashOnDeliveryActive! && !_isDigitalPaymentActive! && !_isWalletActive) {
+          }else if(!_isCashOnDeliveryActive! && !_isDigitalPaymentActive! && !_isWalletActive) {
             showCustomSnackBar('no_payment_method_is_enabled'.tr);
           }else if(checkoutController.paymentMethodIndex == -1) {
             if(ResponsiveHelper.isDesktop(context)){
-              Get.dialog(Dialog(backgroundColor: Colors.transparent, child: PaymentMethodBottomSheet(
-                isCashOnDeliveryActive: _isCashOnDeliveryActive!, isDigitalPaymentActive: _isDigitalPaymentActive!,
+              Get.dialog(Dialog(backgroundColor: Colors.transparent, child: PaymentMethodBottomSheet(shudule: true,isCashOnDeliveryActive: false, isDigitalPaymentActive: _isDigitalPaymentActive!,
                 isWalletActive: _isWalletActive, storeId: widget.storeId, totalPrice: total, isOfflinePaymentActive: _isOfflinePaymentActive,
               )));
             }else{
               showModalBottomSheet(
                 context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
-                builder: (con) => PaymentMethodBottomSheet(
-                  isCashOnDeliveryActive: _isCashOnDeliveryActive!, isDigitalPaymentActive: _isDigitalPaymentActive!,
+                builder: (con) => PaymentMethodBottomSheet(shudule: true,isCashOnDeliveryActive: false, isDigitalPaymentActive: _isDigitalPaymentActive!,
                   isWalletActive: _isWalletActive, storeId: widget.storeId, totalPrice: total, isOfflinePaymentActive: _isOfflinePaymentActive,
                 ),
               );
@@ -579,7 +579,6 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
             }
 
             if(widget.storeId == null){
-
               List<OnlineCart> carts = [];
               for (int index = 0; index < _cartList!.length; index++) {
                 CartModel cart = _cartList![index]!;
@@ -603,6 +602,7 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
                     }
                   }
                 }
+                
                 carts.add(OnlineCart(
                   cart.id, cart.item!.id, cart.isCampaign! ? cart.item!.id : null,
                   cart.discountedPrice.toString(), '',
@@ -652,7 +652,6 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
                   maxCodOrderAmount: maxCodOrderAmount, fromCart: widget.fromCart, isCodActive: _isCashOnDeliveryActive, forParcel: false,
                 ));
               } else {
-
                 checkoutController.placeSubscriptionOrder(placeOrderBody, checkoutController.store!.zoneId, total, maxCodOrderAmount, widget.fromCart, _isCashOnDeliveryActive!, checkoutController.pickedPrescriptions);
               }
             }else{

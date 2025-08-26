@@ -237,16 +237,10 @@ class ItemController extends GetxController implements GetxService {
   DateTime? _endDate;
 
   DateTime? get endDate => _endDate;
-
   TimeOfDay _startTime = TimeOfDay(hour: 6, minute: 0);
-
   TimeOfDay get startTime => _startTime;
-
   TimeOfDay _endTime = TimeOfDay(hour: 6, minute: 0);
-
   TimeOfDay get endTime => _endTime;
-
-
   int _subscriptionqauntity = 0;
   int get subscriptionqauntity => _subscriptionqauntity;
 
@@ -324,14 +318,17 @@ class ItemController extends GetxController implements GetxService {
 
   void setSheduleTime(
       {required TimeOfDay selectStartTime, required TimeOfDay selectEndTime}) {
-    if (selectStartTime.isBefore(selectEndTime)) {
+
+    if (selectStartTime.isBefore(selectEndTime) ||
+        (selectStartTime.hour == selectEndTime.hour &&
+            selectStartTime.minute == selectEndTime.minute)) {
       _endTime = selectEndTime;
       _startTime = selectStartTime;
       update();
     } else {
       Get.showSnackbar(GetSnackBar(
         title: "Invalid Shedule Time!",
-        message: "Please Select Start Time Greater Than End Time!",
+        message: "Please Select Start Time Greater Than End Time!" ,
         backgroundColor: Colors.red,
         borderRadius: 10,
         margin: EdgeInsets.all(10),
@@ -623,7 +620,6 @@ class ItemController extends GetxController implements GetxService {
           _reviewedItemList!.length < _pageSize!;
     }
   }
-
 
   Future<void> getPopularItemList(
       {required String offset,

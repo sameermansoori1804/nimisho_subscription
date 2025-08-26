@@ -165,7 +165,7 @@ class WebItemWidget extends StatelessWidget {
                                     fontSize: Dimensions.fontSizeOverSmall,
                                     color: Theme.of(context).disabledColor,
                                   ),
-                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  maxLines: 2, overflow: TextOverflow.ellipsis,
                                 ),
                               ) : const SizedBox(),
 

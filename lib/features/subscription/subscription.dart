@@ -178,8 +178,41 @@ class _ItemCustomSubscriptionState extends State<ItemCustomSubscription> {
   }
 
   Widget _buildTimeSection() {
-    return  GetBuilder<ItemController>(
-        builder: (itemController) {
+    return GetBuilder<ItemController>(
+      builder: (itemController) {
+        // list of slots
+        final slotList = [
+          {
+            'start': TimeOfDay(hour: 6, minute: 0),
+            'end': TimeOfDay(hour: 9, minute: 0),
+          },
+          {
+            'start': TimeOfDay(hour: 9, minute: 0),
+            'end': TimeOfDay(hour: 12, minute: 0),
+          },
+          {
+            'start': TimeOfDay(hour: 12, minute: 0),
+            'end': TimeOfDay(hour: 15, minute: 0),
+          },
+        ];
+
+        // create formatted slot values
+        final slotValues = slotList
+            .map((s) =>
+        '${(s['start'] as TimeOfDay).format(Get.context!)} - ${(s['end'] as TimeOfDay).format(Get.context!)}')
+            .toList();
+
+        // default = first slot (6–9)
+        String defaultValue = slotValues.first;
+
+        // controller ke value
+        String currentValue =
+            '${itemController.startTime.format(Get.context!)} - ${itemController.endTime.format(Get.context!)}';
+
+        // agar currentValue slotValues me nahi hai to fallback default
+        String selectedValue =
+        slotValues.contains(currentValue) ? currentValue : defaultValue;
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -192,61 +225,65 @@ class _ItemCustomSubscriptionState extends State<ItemCustomSubscription> {
               ),
             ),
             SizedBox(height: 8),
-            GestureDetector(
-              onTap: () async {
-                TimeOfDay? pickedStart = await showTimePicker(
-                  context: context,
-                  initialTime: itemController.startTime,
-                );
-                if (pickedStart != null) {
-                  TimeOfDay? pickedEnd = await showTimePicker(
-                    context: context,
-                    initialTime: itemController.endTime,
-                  );
-                  if (pickedEnd != null) {
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: selectedValue, // 👈 safe value
+                  items: slotList.map((slot) {
+                    final start = slot['start'] as TimeOfDay;
+                    final end = slot['end'] as TimeOfDay;
+                    final label =
+                        '${start.format(Get.context!)} - ${end.format(Get.context!)}';
+                    return DropdownMenuItem<String>(
+                      value: label,
+                      child: Text(
+                        label,
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (selectedValue) {
+                    if (selectedValue != null) {
+                      final parts = selectedValue.split(' - ');
+                      final startLabel = parts[0];
+                      final endLabel = parts[1];
 
-                    itemController.setSheduleTime(selectEndTime: pickedEnd,selectStartTime: pickedStart);
+                      // map labels back to TimeOfDay
+                      final slots = {
+                        '6:00 AM': TimeOfDay(hour: 6, minute: 0),
+                        '9:00 AM': TimeOfDay(hour: 9, minute: 0),
+                        '12:00 PM': TimeOfDay(hour: 12, minute: 0),
+                        '3:00 PM': TimeOfDay(hour: 15, minute: 0),
+                      };
 
-                  }
-                }
-              },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${itemController.startTime.format(context)} - ${itemController.endTime.format(context)}',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                      ),
+                      itemController.setSheduleTime(
+                        selectStartTime: slots[startLabel]!,
+                        selectEndTime: slots[endLabel]!,
+                      );
+                    }
+                  },
+                  icon: Container(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.green[400],
+                      shape: BoxShape.circle,
                     ),
-                    Container(
-                      padding: EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.green[400],
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.access_time,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
-                  ],
+                    child: Icon(Icons.access_time,
+                        color: Colors.white, size: 16),
+                  ),
                 ),
               ),
             ),
           ],
         );
-      }
+      },
     );
   }
 
