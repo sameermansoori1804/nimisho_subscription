@@ -6,6 +6,7 @@ import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:sixam_mart/features/cart/domain/models/cart_model.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -120,6 +121,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
           );
           priceWithAddons = priceWithQuantity + (Get.find<SplashController>().configModel!.moduleConfig!.module!.addOn! ? addonsCost : 0);
         }
+        bool isLoggedIn = AuthHelper.isLoggedIn();
 
         return Scaffold(
           key: _globalKey,
@@ -379,30 +381,30 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                           } : null,
                         ),
                       ),
-
-
                       SizedBox(width: 10),
                       Expanded(
                         child: CustomButton(
                           color: Colors.blue,
                           isLoading: cartController.isLoading,
                           buttonText: 'Subscription'.tr,
-
-                          onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
+                          onPressed: (
+                           !Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
                             Get.find<CartController>().clearCartOnline().then((success) async {
                               if(success) {
-                                await cartController.addToCartOnline(cart!).then((success) {
+                                await cartController.addToCartOnline(cart!).then((success) async {
                                   if(success){
                                     itemController.setExistInCart(item, null);
                                     _key.currentState!.shake();
-                                    Get.offNamed(RouteHelper.getSubscriptionCheckoutRoute('cart'));
+                                   isLoggedIn ? Get.offNamed(RouteHelper.getSubscriptionCheckoutRoute('cart'))
+                                   :await Get.toNamed(RouteHelper.getSignInRoute(Get.currentRoute));
+                                    if(isLoggedIn) {
+                                      Get.offNamed(RouteHelper.getSubscriptionCheckoutRoute('cart'));
+                                    }
 
                                   }
                                 });
                               }
                             });
-
-
                           } : null,
                         ),
                       )

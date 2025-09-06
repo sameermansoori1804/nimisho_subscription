@@ -16,6 +16,7 @@ import 'package:sixam_mart/features/home/widgets/views/special_offer_view.dart';
 import 'package:sixam_mart/features/home/widgets/views/promotional_banner_view.dart';
 import 'package:sixam_mart/features/home/widgets/views/top_offers_near_me.dart';
 import 'package:sixam_mart/features/home/widgets/views/visit_again_view.dart';
+import 'package:sixam_mart/features/subscription/calendar_strip.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 
 
@@ -26,6 +27,7 @@ class GroceryHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      CalendarStrip(), // 👈 Add here
 
       Container(
         width: MediaQuery.of(context).size.width,

@@ -48,7 +48,7 @@ class CornerDiscountTag extends StatelessWidget {
           ? Stack(
         children: [
           Image.asset(
-            Images.discountTag,
+            'assets/image/discount_tag.png',
             height: 45,
             width: 35,
             fit: BoxFit.cover,

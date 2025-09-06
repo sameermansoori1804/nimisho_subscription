@@ -502,6 +502,7 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
               }
             }
           }
+          Get.find<ItemController>().setSubscriptionData();
 
           if(isGuestLogIn && checkoutController.guestAddress == null && checkoutController.orderType != 'take_away') {
             showCustomSnackBar('please_setup_your_delivery_address_first'.tr);
@@ -560,6 +561,12 @@ class SubscriptionCheckoutScreenState extends State<SubscriptionCheckoutScreen> 
             showCustomSnackBar('please_upload_your_prescription_images'.tr);
           }else if (!checkoutController.acceptTerms) {
             showCustomSnackBar('please_accept_privacy_policy_trams_conditions_refund_policy_first'.tr);
+          }else if (Get.find<ItemController>().subscriptionData?.startDate == null
+              || Get.find<ItemController>().subscriptionData?.startDate == 'null'
+              || Get.find<ItemController>().subscriptionData?.endDate == null
+              || Get.find<ItemController>().subscriptionData?.endDate == 'null') {
+
+            showCustomSnackBar('Please select subscription start and end date');
           }
           else {
 
