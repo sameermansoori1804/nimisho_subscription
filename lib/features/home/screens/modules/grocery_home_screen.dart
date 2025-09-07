@@ -27,7 +27,7 @@ class GroceryHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      CalendarStrip(), // 👈 Add here
+      CalendarStrip(), // 👈 Add here here
 
       Container(
         width: MediaQuery.of(context).size.width,
