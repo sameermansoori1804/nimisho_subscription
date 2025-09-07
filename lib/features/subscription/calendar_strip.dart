@@ -29,28 +29,33 @@ class _CalendarStripState extends State<CalendarStrip> {
         return const SizedBox.shrink();
       }
 
+      final entries = weekData.entries.toList();
+
       return Container(
         height: 65,
         margin: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: weekData.entries.map((entry) {
-            String day = entry.key;
-            int value = entry.value ?? 0;
+          children: List.generate(entries.length, (index) {
+            String day = entries[index].key;
+            int value = entries[index].value ?? 0;
             String shortDay = shortDays[day] ?? day.substring(0, 3);
+
+            // ✅ First item green, others gray
+            Color boxColor = index == 0 ? Colors.green : Colors.grey.shade300;
 
             return Container(
               width: 40,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
-                color: Colors.green,
+                color: boxColor,
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(color: Colors.grey.shade400),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("${weekData.keys.toList().indexOf(day) + 1}",
+                  Text("${index + 1}",
                       style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -66,7 +71,7 @@ class _CalendarStripState extends State<CalendarStrip> {
                 ],
               ),
             );
-          }).toList(),
+          }),
         ),
       );
     });
