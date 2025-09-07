@@ -65,6 +65,10 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     print('farukh--------');
     return await apiClient.postMultipartData(AppConstants.placeSubscriptionOrderUri, orderBody.toJson(), orderAttachment ?? [], handleError: false);
   }
+  @override
+  Future<Response> getweeklySub() async {
+    return await apiClient.getData('${AppConstants.getweeklySub}');
+  }
 
   @override
   Future<Response> placePrescriptionOrder(int? storeId, double? distance, String address, String longitude, String latitude, String note,

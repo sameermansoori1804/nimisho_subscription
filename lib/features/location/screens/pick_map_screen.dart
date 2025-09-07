@@ -236,6 +236,10 @@ class _PickMapScreenState extends State<PickMapScreen> {
 
   void _onPickAddressButtonPressed(LocationController locationController) {
     if(locationController.pickPosition.latitude != 0 && locationController.pickAddress!.isNotEmpty) {
+
+
+      print(locationController.pickPosition.latitude);
+
       if(widget.onPicked != null) {
         AddressModel address = AddressModel(
           latitude: locationController.pickPosition.latitude.toString(),

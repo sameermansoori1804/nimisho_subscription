@@ -16,6 +16,7 @@ abstract class CheckoutRepositoryInterface extends RepositoryInterface {
   Future<Response> placePrescriptionOrder(int? storeId, double? distance, String address, String longitude, String latitude, String note, List<MultipartBody> orderAttachment, String dmTips, String deliveryInstruction);
   Future<Response> getOrderTax(PlaceOrderBodyModel placeOrderBody);
   Future<Response> getOrderPaymentId(String url);
+  Future<Response> getweeklySub();
   Future<dynamic> createRazorpayOrder(double amount);
   Future<Response> getPaymentVerify(String payment_id,String razorpay_id,String order_id,String signature);
 

@@ -165,6 +165,10 @@ class CheckoutController extends GetxController implements GetxService {
   SurgePriceModel? _surgePrice;
   SurgePriceModel? get surgePrice => _surgePrice;
 
+   Map<String, dynamic>? _weekData;
+   Map<String, dynamic>? get weekData => _weekData;
+
+
   void updateFirstTime() {
     _isFirstTime = true;
     update();
@@ -199,6 +203,13 @@ class CheckoutController extends GetxController implements GetxService {
 
       initializeTimeSlot(_store!);
     }
+  }
+  Future<void> getData() async {
+   Response response = await checkoutServiceInterface.getweeklySub();
+   print(response.body);
+   print('farukh----');
+   _weekData = response.body;
+   update();
   }
 
   void showTipsField(){

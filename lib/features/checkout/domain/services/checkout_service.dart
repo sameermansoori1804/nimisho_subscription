@@ -126,6 +126,10 @@ class CheckoutService implements CheckoutServiceInterface {
   Future<Response> getOrderPaymentId(String url) async {
     return await checkoutRepositoryInterface.getOrderPaymentId(url);
   }
+  @override
+  Future<Response> getweeklySub() async {
+    return await checkoutRepositoryInterface.getweeklySub();
+  }
 
   @override
   Future<Response> createRazorpayOrder(double amount) async {

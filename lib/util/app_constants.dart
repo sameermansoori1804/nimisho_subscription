@@ -37,6 +37,7 @@ class AppConstants {
   static const String tokenUri = '/api/v1/customer/cm-firebase-token';
   static const String placeOrderUri = '/api/v1/customer/order/place';
   static const String placeSubscriptionOrderUri = '/api/v1/customer/order/subcription-place';
+  static const String getweeklySub = '/api/v1/customer/order/order-subscription';
   static const String placePrescriptionOrderUri = '/api/v1/customer/order/prescription/place';
   static const String addressListUri = '/api/v1/customer/address/list';
   static const String zoneUri = '/api/v1/config/get-zone-id';
